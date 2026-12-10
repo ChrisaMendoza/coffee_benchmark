@@ -1,0 +1,1 @@
+{"title": "Rwanda Gakenke Lavé", "handle": "rwanda", "type": "Café", "tags": ["espresso"], "description": "<p>Notes : prune, cacao.</p>", "variants": [{"title": "250 g", "price": 1550, "available": true, "weight": 250}, {"title": "1 kg", "price": 5200, "available": true, "weight": 1000}]}

@@ -1,0 +1,99 @@
+# The list of roasters to scrape.
+# method = the technique used (see scrapers/):
+#   shopify      -> /products.json (Shopify hidden API), else plan B: robots.txt -> sitemap.xml -> <product>.js
+#   html_jsonld  -> paginated category pages (crawl), then the schema.org JSON-LD of each product page
+#   woocommerce  -> WooCommerce public API /wp-json/wc/store/v1/products, else plan B: html_jsonld
+#   browser      -> JavaScript site: raw HTML first, then Selenium + network log (CDP)
+#   single_page  -> a fixed list of product pages, read with BeautifulSoup (small shop, no API, no JSON-LD)
+#
+# enabled: false = ready but not run. To add it: set it to true (or SITES=noir,... in compose.yaml)
+# BEFORE enabling a site: read its robots.txt AND its terms of use (lecture CM2 §12, lab 2 Shopify bonus)
+
+sites:
+  - name: Café Coutume
+    key: coutume
+    url: https://coutumecafe.com
+    method: shopify
+    segment: Specialty
+    enabled: true
+
+  - name: Loutsa
+    key: loutsa
+    url: https://www.loutsa.fr
+    method: shopify
+    segment: Specialty
+    enabled: true
+
+  - name: Belleville Brûlerie
+    key: belleville
+    url: https://cafesbelleville.com
+    method: shopify            # /products.json is blocked -> the code switches to plan B by itself (sitemap + .js)
+    segment: Specialty
+    enabled: true
+
+  - name: Terres de Café
+    key: terresdecafe
+    url: https://www.terresdecafe.com
+    method: html_jsonld        # PrestaShop
+    categories:
+      - https://www.terresdecafe.com/fr/13-cafes-de-specialite
+    product_pattern: '\.html$'   # PrestaShop product pages end with .html
+    pagination: query            # ?page=2, ?page=3 ...
+    segment: High-end specialty
+    enabled: true
+
+  - name: Cafés Richard
+    key: richard
+    url: https://www.comptoirsrichard.fr
+    method: html_jsonld        # PrestaShop
+    categories:
+      - https://www.comptoirsrichard.fr/1327-cafe-en-grain
+    product_pattern: '-\d+\.html$'
+    pagination: query
+    segment: Industrial
+    enabled: true
+
+  - name: Brûlerie Möka
+    key: moka
+    url: https://www.brulerie-moka.com
+    method: woocommerce
+    categories:                # for plan B if the WooCommerce API is closed
+      - https://www.brulerie-moka.com/product-category/origines/
+    product_pattern: '/produit/'
+    pagination: path           # /page/2/, /page/3/ ...
+    segment: Specialty (Marseille)
+    enabled: true
+
+  - name: Lomi
+    key: lomi
+    url: https://lomi.cafe/categories/cafes
+    method: browser            # Next.js: products are loaded with JavaScript
+    product_pattern: '/(produits?|products?)/'
+    segment: Specialty
+    enabled: true
+
+  # ---- in reserve: already configured, enable them to go up to 10 sites ----
+  - name: Noir
+    key: noir
+    url: https://noircoffeeshop.com
+    method: shopify
+    segment: Mainstream specialty
+    enabled: false
+
+  - name: Bel Horizon
+    key: belhorizon
+    url: https://belhorizoncoffee.com
+    method: woocommerce
+    segment: Specialty
+    enabled: false
+
+  - name: La Caféothèque
+    key: cafeotheque
+    url: https://lacafeotheque.com
+    method: woocommerce
+    categories:
+      - https://lacafeotheque.com/acheter-cafe-paris/
+    product_pattern: '/produit/|/product/'
+    pagination: path
+    segment: Specialty
+    enabled: false

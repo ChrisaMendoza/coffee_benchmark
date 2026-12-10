@@ -1,0 +1,85 @@
+# The project in Docker, like project 1 of lab 4: no separate Dockerfile, the recipes are here.
+#   mongo      = the MongoDB database (the data stays in the volume "mongo-data")
+#   chrome     = a Chrome in a container (official Selenium image), only used for Lomi
+#   scraper    = our code: it runs once (all the sites), saves into MongoDB, then stops
+#   dashboard  = Streamlit, which reads MongoDB
+#
+#   docker compose up -d --build       start everything (the 1st time: images are downloaded, a few minutes)
+#   docker compose logs -f scraper     see what the scraper does
+#   http://localhost:8501              the dashboard
+#   http://localhost:7900              watch Chrome work (password: secret)
+#   MongoDB Compass                    mongodb://localhost:27018
+#   docker compose run --rm scraper    run a new scrape (ex: the next day -> price history)
+#   docker compose down                stop everything (the data stays)
+
+services:
+  mongo:
+    image: mongo:9.0
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  chrome:
+    image: selenium/standalone-chrome:158.0-20261124
+    shm_size: 2gb                          # Chrome needs more shared memory than the default 64 MB
+    ports:
+      - "127.0.0.1:7900:7900"
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "0.0.0.0", "--port", "4444"]
+      interval: 5s
+      timeout: 30s
+      retries: 12
+
+  scraper:
+    image: coffee-scraper:1.0
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        WORKDIR /app
+        COPY requirements.txt ./
+        RUN pip install --no-cache-dir -r requirements.txt
+        COPY sites.yaml *.py ./
+        COPY scrapers/ ./scrapers/
+        CMD ["python", "main.py"]
+    volumes:
+      - ./output:/app/output               # the log and the CSV come out in output/
+      - ./sites.yaml:/app/sites.yaml       # the site list can be changed without rebuilding the image
+    environment:
+      MONGO_URI: mongodb://mongo:27017     # "mongo" = the name of the database service
+      SELENIUM_URL: http://chrome:4444     # "chrome" = the name of the browser service
+      SITES: ""                            # empty = the enabled sites of sites.yaml; ex: "coutume,lomi"
+      DELAY: "2"
+      TZ: Europe/Paris
+    depends_on:
+      mongo:
+        condition: service_healthy
+      chrome:
+        condition: service_healthy
+
+  dashboard:
+    image: coffee-dashboard:1.0
+    build:
+      context: ./dashboard
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        WORKDIR /app
+        RUN pip install --no-cache-dir streamlit pandas pymongo altair
+        COPY app.py ./
+        CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
