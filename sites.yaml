@@ -15,7 +15,10 @@ sites:
     url: https://coutumecafe.com
     method: shopify
     segment: Specialty
-    enabled: true
+    # disabled (2026-12-10): Shopify/Cloudflare answers 429 to every request from a robot that
+    # identifies itself (header "accept-signature: ... web-bot-auth"). Waiting does not help, and we
+    # do not hide our User-Agent to get around it: the site said no to robots.
+    enabled: false
 
   - name: Loutsa
     key: loutsa

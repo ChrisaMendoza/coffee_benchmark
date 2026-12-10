@@ -26,6 +26,9 @@ class Fetcher:
         self.robots = {}                           # one RobotFileParser per site
         self.site = None                           # the current site (for the raw data)
         self.nb_requests = 0
+        self.max_blocked = 3                       # URLs abandoned in a row on 429 before we skip the site
+        self.blocked_in_a_row = {}                 # host -> number of URLs abandoned in a row on 429
+        self.blocked_hosts = set()                 # hosts we stop asking during this run
 
     # ---------- robots.txt ----------
     def robots_for(self, url):
@@ -62,21 +65,32 @@ class Fetcher:
     # ---------- polite GET ----------
     def get(self, url, params=None):
         """GET with robots.txt, timeout, retries and pause. Returns the response (200) or None."""
+        host = urlsplit(url).netloc
+        if host in self.blocked_hosts:                            # site blocks us: no more requests
+            return None
         if not self.allowed(url):
             log.warning("robots.txt says no: %s", url)
             return None
 
+        only_429 = True                                           # did every try end with a 429?
         for attempt in range(1, self.tries + 1):
             try:
                 r = self.session.get(url, params=params, timeout=self.timeout)
             except requests.RequestException as error:
                 log.warning("%s: try %d failed (%s)", url, attempt, type(error).__name__)
+                only_429 = False
                 time.sleep(5 * attempt)
                 continue
             finally:
                 self.nb_requests += 1
                 time.sleep(self.delay + random.uniform(0, 1))     # polite pause, not too regular
 
+            if r.status_code == 429 and "web-bot-auth" in r.headers.get("accept-signature", ""):
+                # not "too fast": Shopify/Cloudflare refuses robots that are not signed (Web Bot Auth).
+                # Waiting changes nothing, so we stop asking this site right away.
+                self.blocked_hosts.add(host)
+                log.error("%s: robots refused (429 + web-bot-auth) -> we stop asking this site", host)
+                return None
             if r.status_code == 429:                              # too fast: we wait as long as the site asks
                 wait = r.headers.get("Retry-After", "60")
                 wait = int(wait) if wait.isdigit() else 60
@@ -85,8 +99,10 @@ class Fetcher:
                 continue
             if r.status_code >= 500:                              # server problem: try again later
                 log.warning("%s: server error %d (try %d)", url, r.status_code, attempt)
+                only_429 = False
                 time.sleep(5 * attempt)
                 continue
+            self.blocked_in_a_row[host] = 0                       # the site answered (not 429): reset
             if r.status_code != 200:                              # 403, 404 ...: the caller switches to plan B
                 log.info("%s -> %d", r.url, r.status_code)
                 return None
@@ -96,4 +112,10 @@ class Fetcher:
             return r
 
         log.error("%s: giving up after %d tries", url, self.tries)
+        if only_429:                                              # fail fast: a blocked site is skipped
+            self.blocked_in_a_row[host] = self.blocked_in_a_row.get(host, 0) + 1
+            if self.blocked_in_a_row[host] >= self.max_blocked:
+                self.blocked_hosts.add(host)
+                log.error("%s: %d URLs refused in a row with 429 -> we stop asking this site",
+                          host, self.max_blocked)
         return None
