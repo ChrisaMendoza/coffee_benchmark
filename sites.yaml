@@ -99,4 +99,4 @@ sites:
     product_pattern: '/produit/|/product/'
     pagination: path
     segment: Specialty
-    enabled: false
+    enabled: true
