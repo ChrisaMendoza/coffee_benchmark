@@ -1,0 +1,6 @@
+{"pageProps": {"product": {"id": "6a38feea9a9f25001230782c", "name": "Don Alejo BIO", "price": 46.28, "currency": "EUR", "sku": "CAFE220", "description": "Cafe de Colombie",
+ "variants": {"page": 1, "count": 4, "results": [
+  {"id": "a", "name": "Sac 2 kg, Filtre", "price": 101.7, "stockStatus": "in_stock", "sku": "CAFE220FID"},
+  {"id": "b", "name": "Sac 2 kg, Espresso", "price": 101.7, "stockStatus": "in_stock", "sku": "CAFE220ESD"},
+  {"id": "c", "name": "Sachet 250 g, Filtre", "price": 13.21, "stockStatus": "in_stock", "sku": "CAFE220FIA"},
+  {"id": "d", "name": "Sachet 250 g, Espresso", "price": 13.21, "stockStatus": "in_stock", "sku": "CAFE220ESA"}]}}}}

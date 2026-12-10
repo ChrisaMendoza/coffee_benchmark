@@ -150,3 +150,15 @@ def test_single_page_supplier_in_chf():
     assert green["kind"] == "green" and green["price"] == 16.05
     good, bad = check([roasted, green])
     assert len(good) == 2
+
+
+def test_lomi_variants_give_the_weight():
+    # Lomi (Swell): the weight is in the variant name, and variants is a dict {"count", "results"}
+    import json
+    from scrapers.browser import rows_from_json
+    site = {"name": "Lomi"}
+    data = json.load(open("tests/samples/lomi_product.json", encoding="utf-8"))
+    rows = rows_from_json(data, site, "https://lomi.cafe/produits/don-alejo", "test")
+    assert len(rows) == 4
+    from cleaning import weight_of
+    assert sorted(weight_of(r) for r in rows) == [250, 250, 2000, 2000]

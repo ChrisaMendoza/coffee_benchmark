@@ -72,6 +72,7 @@ sites:
     url: https://lomi.cafe/categories/cafes
     method: browser            # Next.js: products are loaded with JavaScript
     product_pattern: '/(produits?|products?)/'
+    per_product_variants: true   # the weight is only on each product page
     segment: Specialty
     enabled: true
 

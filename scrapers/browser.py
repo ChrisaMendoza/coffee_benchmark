@@ -42,7 +42,11 @@ def rows_from_json(data, site, page_url, method):
         description = html_to_text(d.get("description") or d.get("body_html") or "")
         link = d.get("url") or d.get("permalink") or d.get("href")
         url = urljoin(page_url, link) if isinstance(link, str) else page_url
-        variants = d.get("variants") if isinstance(d.get("variants"), list) else []
+        variants = d.get("variants")
+        if isinstance(variants, dict):                  # Swell (Lomi): {"count": 4, "results": [...]}
+            variants = variants.get("results", [])
+        if not isinstance(variants, list):
+            variants = []
         if variants:
             for v in variants:
                 if not isinstance(v, dict):
@@ -104,7 +108,7 @@ def render_with_selenium(url, pattern):
 
         # the network log: each entry is a CDP event in JSON
         json_urls = []
-        for entry in driver.get_log("performance"):
+        for entry in (driver.get_log("performance") if hasattr(driver, "get_log") else []):
             event = json.loads(entry["message"])["message"]
             if event.get("method") != "Network.responseReceived":
                 continue
@@ -129,6 +133,11 @@ def scrape(site, fetcher):
     url = site["url"]
     pattern = site.get("product_pattern", r"/products?/")
 
+    # Lomi: the category page has no variants (no weight). The weight is only on each product page,
+    # in pageProps.product.variants.results. So we go straight to the product pages.
+    if site.get("per_product_variants"):
+        return rows_from_product_pages(site, url, pattern, fetcher)
+
     # 1. the raw HTML
     r = fetcher.get(url)
     if r is not None:
@@ -141,7 +150,7 @@ def scrape(site, fetcher):
     try:
         json_urls, links, rendered = render_with_selenium(url, pattern)
     except Exception as error:
-        log.error("%s: Selenium failed (%s)", site["name"], type(error).__name__)
+        log.exception("%s: Selenium failed", site["name"])
         return []
 
     rows = []
@@ -167,4 +176,22 @@ def scrape(site, fetcher):
         r = fetcher.get(link)
         if r is not None:
             rows += rows_from_html(r.text, link, site, "selenium_links")
+    return rows
+
+
+def rows_from_product_pages(site, url, pattern, fetcher):
+    """Each product page holds its own variants (the weight). We read the embedded JSON of each page."""
+    try:
+        _, links, _ = render_with_selenium(url, pattern)
+    except Exception as error:
+        log.exception("%s: Selenium failed", site["name"])
+        return []
+    log.info("%s: %d product pages to read", site["name"], len(links))
+    rows = []
+    for link in links[:MAX_PRODUCTS]:
+        r = fetcher.get(link)
+        if r is None:
+            continue
+        for blob in embedded_json(r.text):
+            rows += rows_from_json(blob, site, link, "lomi_product_page")
     return rows
