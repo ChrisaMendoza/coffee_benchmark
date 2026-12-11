@@ -164,6 +164,4 @@ def clean(row):
         "grind": "ground" if re.search(r"moulu|mouture|ground", variant) and "grain" not in variant else "beans",
         "url": row["url"],
         "method": row["method"],
-        "role": row.get("role", "competitor"),         # competitor = a roaster; supplier = the Malagasy reference
-        "kind": row.get("kind", "roasted"),            # roasted or green beans
     }

@@ -4,7 +4,6 @@
 #   html_jsonld  -> paginated category pages (crawl), then the schema.org JSON-LD of each product page
 #   woocommerce  -> WooCommerce public API /wp-json/wc/store/v1/products, else plan B: html_jsonld
 #   browser      -> JavaScript site: raw HTML first, then Selenium + network log (CDP)
-#   single_page  -> a fixed list of product pages, read with BeautifulSoup (small shop, no API, no JSON-LD)
 #
 # enabled: false = ready but not run. To add it: set it to true (or SITES=noir,... in compose.yaml)
 # BEFORE enabling a site: read its robots.txt AND its terms of use (lecture CM2 §12, lab 2 Shopify bonus)

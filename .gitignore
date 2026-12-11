@@ -5,3 +5,5 @@ __pycache__/
 .env
 .pytest_cache/
 .ipynb_checkpoints/
+.DS_Store
+anaconda_projects/

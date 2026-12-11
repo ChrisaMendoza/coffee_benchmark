@@ -14,10 +14,9 @@ import yaml
 from cleaning import clean
 from database import check, export_csv, open_database, raw_saver, save
 from fetcher import Fetcher
-from scrapers import browser, html_jsonld, shopify, single_page, woocommerce
+from scrapers import browser, html_jsonld, shopify, woocommerce
 
-SCRAPERS = {"shopify": shopify, "html_jsonld": html_jsonld, "woocommerce": woocommerce, "browser": browser,
-            "single_page": single_page}
+SCRAPERS = {"shopify": shopify, "html_jsonld": html_jsonld, "woocommerce": woocommerce, "browser": browser}
 
 # ----- Settings (in Docker, compose.yaml gives them) -----
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27018")

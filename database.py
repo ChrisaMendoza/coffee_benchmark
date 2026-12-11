@@ -28,8 +28,6 @@ class Coffee(BaseModel):
     grind: str = "beans"
     url: str = Field(pattern=r"^https?://")
     method: str
-    role: str = "competitor"
-    kind: str = "roasted"
 
 
 def coffee_id(c):

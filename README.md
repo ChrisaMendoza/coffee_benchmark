@@ -68,7 +68,7 @@ Each website is built differently, so each needed a different technique. I follo
 
 **Why the Shopify websites are blocked.** Since late 2026, Shopify (behind Cloudflare) answers `429 Too Many Requests` to every robot that is not signed with *Web Bot Auth*, the header `accept-signature: ... tag="web-bot-auth"`. It is not a speed problem: waiting changes nothing. I could pretend to be Chrome with a fake User-Agent, but the website clearly said no to robots, so I do not. The fetcher detects this signal and skips the website after **one** request. The Shopify scraper is kept and is still tested offline (`tests/samples/shopify_*`): it worked before this change and will work again on any Shopify shop that accepts robots.
 
-Two websites are configured but disabled in `sites.yaml`: Noir (Shopify, so very likely blocked too) and Bel Horizon (WooCommerce). The `single_page` method is for a small shop without an API or JSON-LD: a fixed list of product pages read with BeautifulSoup.
+Two websites are configured but disabled in `sites.yaml`: Noir (Shopify, so very likely blocked too) and Bel Horizon (WooCommerce).
 
 ---
 
@@ -85,7 +85,6 @@ coffee-benchmark/
 │   ├── html_jsonld.py    # crawler for category pages + schema.org JSON-LD
 │   ├── woocommerce.py    # WooCommerce Store API, plan B html_jsonld
 │   ├── browser.py        # JavaScript websites: raw HTML, then Selenium
-│   ├── single_page.py    # a fixed list of product pages
 │   └── common.py         # shared helpers (HTML -> text, JSON-LD, embedded JSON)
 ├── cleaning.py           # what is coffee, weight, price per kg, origin, process, tasting notes
 ├── database.py           # pydantic validation, MongoDB (coffees + price history), CSV export

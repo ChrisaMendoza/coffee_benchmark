@@ -149,7 +149,7 @@ def scrape(site, fetcher):
     # 2. Selenium + network
     try:
         json_urls, links, rendered = render_with_selenium(url, pattern)
-    except Exception as error:
+    except Exception:
         log.exception("%s: Selenium failed", site["name"])
         return []
 
@@ -183,7 +183,7 @@ def rows_from_product_pages(site, url, pattern, fetcher):
     """Each product page holds its own variants (the weight). We read the embedded JSON of each page."""
     try:
         _, links, _ = render_with_selenium(url, pattern)
-    except Exception as error:
+    except Exception:
         log.exception("%s: Selenium failed", site["name"])
         return []
     log.info("%s: %d product pages to read", site["name"], len(links))

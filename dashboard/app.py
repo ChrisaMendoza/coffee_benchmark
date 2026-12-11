@@ -44,8 +44,6 @@ def load():
     df = pd.DataFrame(list(client["coffee"]["coffees"].find({}, {"_id": 0})))
     if df.empty:
         return df
-    for col, default in (("role", "competitor"), ("kind", "roasted")):   # older runs had no such columns
-        df[col] = df[col].fillna(default) if col in df else default
     # the same coffee in beans and ground has the same price: one row per coffee and per weight
     return df.drop_duplicates(subset=["roaster", "name", "weight_g"])
 
@@ -63,13 +61,7 @@ def representation(d):
     return table.sort_values(["coffees", "country"])
 
 
-EAST_AFRICA =["Ethiopia", "Kenya", "Rwanda", "Burundi", "Tanzania", "Uganda", "DR Congo", "Malawi", "Zambia"]
-
-everything = load()
-if everything.empty:
-    df = everything
-else:
-    df = everything[(everything.role == "competitor") & (everything.kind == "roasted")]      # the market
+df = load()
 st.title("☕ Specialty coffee roasters benchmark")
 if df.empty:
     st.warning("No data yet: run the scraper (docker compose up -d --build).")
