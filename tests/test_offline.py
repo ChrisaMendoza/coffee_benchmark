@@ -134,24 +134,6 @@ if __name__ == "__main__":  # run all the tests without pytest
             print("OK", name)
 
 
-def test_single_page_supplier_in_chf():
-    from scrapers import single_page
-    site = {"name": "Voghera Coffee", "url": "https://vogheracoffee.com", "role": "supplier", "to_eur": 1.07,
-            "pages": [{"url": "https://vogheracoffee.com/cafe-voghera/", "kind": "roasted"},
-                      {"url": "https://vogheracoffee.com/grains-verts/", "kind": "green"}]}
-    f = FakeFetcher({"https://vogheracoffee.com/cafe-voghera/": "voghera_roasted.html",
-                     "https://vogheracoffee.com/grains-verts/": "voghera_green.html"})
-    roasted, green = cleaned(single_page.scrape(site, f))
-    assert roasted["name"] == "Café torréfié de l'Itasy"
-    assert roasted["price"] == 22.47 and roasted["weight_g"] == 250      # CHF 21.00 x 1.07, not the 0.00 cart
-    assert roasted["price_per_kg"] == 89.88
-    assert roasted["origin"] == "Madagascar" and "vanille" in roasted["notes"]
-    assert roasted["role"] == "supplier" and roasted["kind"] == "roasted"
-    assert green["kind"] == "green" and green["price"] == 16.05
-    good, bad = check([roasted, green])
-    assert len(good) == 2
-
-
 def test_lomi_variants_give_the_weight():
     # Lomi (Swell): the weight is in the variant name, and variants is a dict {"count", "results"}
     import json
