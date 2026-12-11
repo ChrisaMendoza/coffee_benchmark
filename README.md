@@ -92,7 +92,6 @@ coffee-benchmark/
 ├── dashboard/app.py      # Streamlit dashboard
 ├── analysis.ipynb        # the analysis that answers the question
 ├── tests/                # offline tests with saved responses
-├── PRESENTATION.md       # the text of the 7-minute oral presentation
 └── output/               # created by the run: coffees.csv + pipeline.log (not in git)
 ```
 
@@ -160,9 +159,8 @@ It answers these questions:
 3. Which origins are the most common?
 4. Does the process change the price?
 5. Which origins are under-represented, and how many roasters sell them?
-6. How many roasters sell a coffee from Madagascar, and at what price?
 
-Madagascar is one origin among others: it is counted like the rest, with no special treatment. The dashboard (<http://localhost:8501>) shows the same results: price per kg by roaster, by origin and by process, a world map of the coffee-growing countries (blue: well represented at our roasters, yellow: rare, red: absent), the least represented origins, and the full table.
+The dashboard (<http://localhost:8501>) shows the same results: price per kg by roaster, by origin and by process, a world map of the coffee-growing countries (blue: well represented at our roasters, yellow: rare, red: absent), the 5 most and the 5 least represented origins, a short explanation of each process, and the full table.
 
 ---
 
