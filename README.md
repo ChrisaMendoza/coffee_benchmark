@@ -162,7 +162,7 @@ It answers these questions:
 5. Which origins are under-represented, and how many roasters sell them?
 6. How many roasters sell a coffee from Madagascar, and at what price?
 
-Madagascar is one origin among others: it is counted like the rest, with no special treatment. The dashboard (<http://localhost:8501>) shows the same results: price per kg by roaster, by origin and by process, the focus on Madagascar, and the full table.
+Madagascar is one origin among others: it is counted like the rest, with no special treatment. The dashboard (<http://localhost:8501>) shows the same results: price per kg by roaster, by origin and by process, a world map of the coffee-growing countries (blue: well represented at our roasters, yellow: rare, red: absent), the least represented origins, and the full table.
 
 ---
 
