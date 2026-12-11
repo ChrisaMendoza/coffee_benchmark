@@ -25,14 +25,14 @@ sites:
     url: https://www.loutsa.fr
     method: shopify
     segment: Specialty
-    enabled: false   # Shopify: refuses unsigned robots (429 + web-bot-auth)
+    enabled: false
 
   - name: Belleville Brûlerie
     key: belleville
     url: https://cafesbelleville.com
     method: shopify            # /products.json is blocked -> the code switches to plan B by itself (sitemap + .js)
     segment: Specialty
-    enabled: false   # Shopify: refuses unsigned robots (429 + web-bot-auth)
+    enabled: false
 
   - name: Terres de Café
     key: terresdecafe
@@ -76,7 +76,6 @@ sites:
     segment: Specialty
     enabled: true
 
-  # ---- in reserve: already configured, enable them to go up to 10 sites ----
   - name: Noir
     key: noir
     url: https://noircoffeeshop.com
